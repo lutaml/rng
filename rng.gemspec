@@ -30,7 +30,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = ['lib']
 
   spec.add_dependency 'lutaml', '~> 0.12.0'
-  spec.add_dependency 'moxml'
+  spec.add_dependency 'moxml', '~> 0.6.55'
   spec.add_dependency 'parslet'
 
   spec.add_dependency 'thor'
