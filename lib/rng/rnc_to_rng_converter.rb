@@ -255,63 +255,6 @@ module Rng
       xml.send(:'a:documentation', doc_text)
     end
 
-    # Add annotations (foreign attributes and elements) if present
-    #
-    # NOTE: currently uncalled; kept for upcoming annotation emission. The
-    # foreign-attribute branch below needs the enclosing element, which the
-    # Moxml builder does not expose yet — port it together with that hook
-    # rather than reintroducing Nokogiri-style parent mutation.
-    def add_annotations(xml, item, processor = nil)
-      return unless item[:annotations]
-
-      # Use provided processor or create one
-      proc = processor || ParseTreeProcessor.new({})
-
-      # Extract annotations using processor
-      annotations = proc.extract_annotations(item)
-
-      # Add foreign attributes to parent element
-      annotations[:attributes].each do |attr|
-        attr_name = if attr[:namespace]
-                      "#{attr[:namespace]}:#{attr[:name]}"
-                    else
-                      attr[:name]
-                    end
-        xml.parent[attr_name] = attr[:value]
-      end
-
-      # Add foreign elements as children
-      annotations[:elements].each do |elem|
-        elem_name = if elem[:namespace]
-                      "#{elem[:namespace]}:#{elem[:name]}"
-                    else
-                      elem[:name]
-                    end
-
-        # Create foreign element with proper namespace handling
-        xml.send(elem_name) do
-          # Add nested attributes if present
-          elem[:attributes].each do |nested_attr|
-            nested_name = if nested_attr[:namespace]
-                            "#{nested_attr[:namespace]}:#{nested_attr[:name]}"
-                          else
-                            nested_attr[:name]
-                          end
-            xml.parent[nested_name] = nested_attr[:value]
-          end
-
-          # Add text content if present
-          xml.text(elem[:content]) if elem[:content] && !elem[:content].empty?
-
-          # Add nested elements recursively
-          elem[:elements].each do |nested_elem|
-            # Recursively handle nested elements
-            # TODO: Implement full nesting if needed
-          end
-        end
-      end
-    end
-
     # Extract clean string from Parslet::Slice or other objects
     #
     # @param obj [Object] The object to extract string from
