@@ -17,6 +17,28 @@ module Rng
   #   rng_xml = converter.convert(tree)
   #   grammar = Rng::Grammar.from_xml(rng_xml)
   class RncToRngConverter
+    # Moxml 0.6.60+ instance-evals zero-arity builder blocks, rebinding self
+    # and turning converter helper calls inside the DSL into element tags.
+    # Wrapping each block in a one-argument lambda keeps the caller's self.
+    class ContextPreservingBuilder
+      def initialize(builder)
+        @builder = builder
+      end
+
+      def method_missing(name, *args, &block)
+        if block
+          original = block
+          block = proc { |_builder| original.call }
+        end
+        @builder.public_send(name, *args, &block)
+      end
+
+      def respond_to_missing?(name, include_private = false)
+        @builder.respond_to?(name, include_private)
+      end
+    end
+    private_constant :ContextPreservingBuilder
+
     RNG_NAMESPACE = 'http://relaxng.org/ns/structure/1.0'
     OCCURRENCE_TAGS = { '*' => 'zeroOrMore', '+' => 'oneOrMore', '?' => 'optional' }.freeze
     private_constant :OCCURRENCE_TAGS
@@ -181,7 +203,7 @@ module Rng
         end
       end
 
-      emit.call(builder)
+      emit.call(ContextPreservingBuilder.new(builder))
       builder.document.to_xml
     end
 
