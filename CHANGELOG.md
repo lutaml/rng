@@ -194,7 +194,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed gem loading with autoload to resolve circular dependencies
-- Fixed Text element rendering in nested XML structures (upgraded lutaml-model to 0.7.7)
+- Fixed Text element rendering in nested XML structures (upgraded lutaml to 0.7.7)
 - Fixed attribute special value handling (empty, omitted, nil)
 - Fixed element ordering in round-trip conversions
 - Fixed pattern reference handling in choice and sequence contexts
@@ -205,7 +205,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Upgraded lutaml-model dependency from 0.7.3 to 0.7.7
+- Upgraded lutaml dependency from 0.7.3 to 0.7.7
 - Improved RNG to RNC conversion logic
 - Enhanced error handling in parser
 - Updated test suite with 78 additional tests
@@ -314,4 +314,4 @@ schema = Rng.parse(File.read('schema.rng'))
 
 - Development: Rng team
 - Testing: Metanorma schema test suite
-- Dependencies: lutaml-model 0.7.7+, parslet
+- Dependencies: lutaml 0.7.7+, parsanol
