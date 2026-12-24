@@ -18,3 +18,22 @@ namespace :fixtures do
     system('ruby scripts/extract_spectest_resources.rb')
   end
 end
+
+# Recompile the shipped PARG artifact from grammar/rnc.parg
+namespace :parg do
+  desc 'Compile lib/rng/grammar/rnc.parg into lib/rng/grammar/rnc.artifact.json'
+  task :compile do
+    require 'json'
+    require 'parsanol'
+    require 'parsanol/parg'
+
+    dir = File.expand_path('lib/rng/grammar', __dir__)
+    source = File.read(File.join(dir, 'rnc.parg'), encoding: 'UTF-8')
+    document = Parsanol::PARG::Parser.new(source).parse
+    envelope = Parsanol::PARG::Compiler.compile(document).envelope
+    File.write(File.join(dir, 'rnc.artifact.json'), JSON.generate(envelope))
+  end
+end
+
+desc 'Compile the shipped PARG grammar artifact from lib/rng/grammar/rnc.parg'
+task parg: 'parg:compile'

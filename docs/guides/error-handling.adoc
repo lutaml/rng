@@ -101,7 +101,7 @@ end
 ----
 begin
   grammar = Rng.parse_rnc(invalid_rnc)
-rescue Parslet::ParseFailed => e
+rescue Parsanol::ParseFailed => e
   puts "RNC parse error: #{e.message}"
 end
 ----

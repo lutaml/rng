@@ -156,7 +156,7 @@ def process_test_suite(suite_element, context_description = '', test_case_counte
           end
 
           it "#{test_desc} - correct schema round-trip ##{index + 1}" do
-            # Check for foreign elements/attributes (lutaml-model drops these)
+            # Check for foreign elements/attributes (lutaml drops these)
             doc = Nokogiri::XML(schema_xml)
             has_foreign = doc.xpath("//*[namespace-uri() != 'http://relaxng.org/ns/structure/1.0']").any? ||
                           doc.xpath("//@*[namespace-uri() != '' and namespace-uri() != 'http://relaxng.org/ns/structure/1.0' and local-name() != 'base']").any?

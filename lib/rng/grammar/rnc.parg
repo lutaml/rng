@@ -1,0 +1,255 @@
+# RNC (RELAX NG Compact Syntax) grammar — PARG (edition 1: parslet-shaped
+# capture trees — the shape Rng::RncToRngConverter and ParseTreeProcessor
+# consume).
+#
+# The compiled form grammar/rnc.artifact.json is committed; regenerate it
+# with `rake parg` after editing this file (a spec pins the pair in sync).
+#
+# The rule names follow the original DSL grammar; rules whose DSL method
+# ended in `?` keep the `_opt` suffix, and the `grammar` rule is named
+# `grammar_rule` because `grammar` is a PARG keyword. The `patterns_scope`
+# rule is the entry for content-item lists parsed out of raw text by
+# ParseTreeProcessor#parse_patterns_with_scope.
+grammar Rnc version "1.0.0" {
+  comment = {
+    ( "#" !( "#" ) *( ( !( %x0A ) %c{any} ) ) ( "\n" / !( %c{any} ) ) )
+  }
+  comment_opt = {
+    [ comment ]
+  }
+  doc_comment = {
+    ( "##" ( *( ( !( %x0A ) %c{any} ) ) ) as doc_line ( "\n" / !( %c{any} ) ) )
+  }
+  doc_comments = {
+    ( ( doc_comment *( ( [ whitespace ] doc_comment ) ) ) ) as documentation
+  }
+  space = {
+    1*( ( %x20 / %x09-0D ) )
+  }
+  space_opt = {
+    [ space ]
+  }
+  newline = {
+    1*( ( [ "\r" ] "\n" ) )
+  }
+  newline_opt = {
+    [ newline ]
+  }
+  whitespace = {
+    *( ( space / newline / comment ) )
+  }
+  comma = {
+    ","
+  }
+  comma_opt = {
+    [ ( whitespace comma whitespace ) ]
+  }
+  hex_escape = {
+    ( "\\x{" ( 1*6( ( %x30-39 / %x61-66 / %x41-46 ) ) ) as hex "}" )
+  }
+  char_escape = {
+    ( "\\" ( ( ( %x22 / "\\" / "n" / "t" / "r" / "i" / "c" / "d" / "w" ) / ( !( "x" ) %c{any} ) ) ) as char )
+  }
+  identifier_char = {
+    ( ( hex_escape ) as hex_escape / ( ( "\\" ( "\\" ) as escaped_backslash ) ) as backslash_escape / ( ( "\\" ( ( ( %x41-5A / %x61-7A / %x30-39 / "_" / "." / "-" ) ) as escaped_char / ( ( %x41-5A / %x61-7A ) ) as escaped_keyword ) ) ) as backslash_escape / ( ( %x41-5A / %x61-7A / %x30-39 / "_" / "." / "-" ) ) as char )
+  }
+  identifier = {
+    ( 1*( identifier_char ) ) as identifier_parts
+  }
+  namespace_prefix = {
+    ( ( identifier ) as prefix ":" )
+  }
+  namespace_prefix_opt = {
+    [ namespace_prefix ]
+  }
+  qualified_name = {
+    ( namespace_prefix_opt ( identifier ) as local_name )
+  }
+  any_name_pattern = {
+    ( "*" ( [ ( space "-" space name_class_except ) ] ) as except )
+  }
+  ns_name_pattern = {
+    ( namespace_prefix "*" ( [ ( space "-" space name_class_except ) ] ) as except )
+  }
+  name_class_except = {
+    ( ( "(" space_opt name_class *( ( space_opt "|" space_opt name_class ) ) space_opt ")" ) / name_class )
+  }
+  name_class = {
+    ( ( ns_name_pattern ) as ns_name / ( any_name_pattern ) as any_name / ( ( qualified_name ( 1*( ( space_opt "|" space_opt qualified_name ) ) ) as name_choice_items ) ) as name_choice / ( qualified_name ) as name )
+  }
+  datatype_decl = {
+    ( "datatypes" space ( identifier ) as prefix space_opt "=" space_opt ( string_literal ) as uri )
+  }
+  string_char = {
+    ( ( hex_escape ) as hex_escape / ( char_escape ) as char_escape / ( ( !( "\\" ) !( "\"" ) !( ( %x00-1F / %x7F ) ) %c{any} ) ) as char )
+  }
+  single_string_char = {
+    ( ( hex_escape ) as hex_escape / ( char_escape ) as char_escape / ( ( !( "\\" ) !( "'" ) !( ( %x00-1F / %x7F ) ) %c{any} ) ) as char )
+  }
+  string_literal = {
+    ( ( "\"\"\"" ( *( ( !( "\"\"\"" ) %c{any} ) ) ) as multi_line_parts "\"\"\"" ( [ *( ( ( whitespace "~" whitespace "\"" ( *( string_char ) ) as concat_string_parts "\"" ) / ( whitespace "~" whitespace "'" ( *( single_string_char ) ) as concat_string_parts "'" ) / ( whitespace "~" whitespace "\"\"\"" ( *( ( !( "\"\"\"" ) %c{any} ) ) ) as concat_multi_line_parts "\"\"\"" ) / ( whitespace "~" whitespace "'''" ( *( ( !( "'''" ) %c{any} ) ) ) as concat_multi_line_parts "'''" ) ) ) ] ) as concatenations ) / ( "'''" ( *( ( !( "'''" ) %c{any} ) ) ) as multi_line_parts "'''" ( [ *( ( ( whitespace "~" whitespace "\"" ( *( string_char ) ) as concat_string_parts "\"" ) / ( whitespace "~" whitespace "'" ( *( single_string_char ) ) as concat_string_parts "'" ) / ( whitespace "~" whitespace "\"\"\"" ( *( ( !( "\"\"\"" ) %c{any} ) ) ) as concat_multi_line_parts "\"\"\"" ) / ( whitespace "~" whitespace "'''" ( *( ( !( "'''" ) %c{any} ) ) ) as concat_multi_line_parts "'''" ) ) ) ] ) as concatenations ) / ( "\"" ( *( string_char ) ) as string_parts "\"" ( [ *( ( ( whitespace "~" whitespace "\"" ( *( string_char ) ) as concat_string_parts "\"" ) / ( whitespace "~" whitespace "'" ( *( single_string_char ) ) as concat_string_parts "'" ) / ( whitespace "~" whitespace "\"\"\"" ( *( ( !( "\"\"\"" ) %c{any} ) ) ) as concat_multi_line_parts "\"\"\"" ) / ( whitespace "~" whitespace "'''" ( *( ( !( "'''" ) %c{any} ) ) ) as concat_multi_line_parts "'''" ) ) ) ] ) as concatenations ) / ( "'" ( *( single_string_char ) ) as string_parts "'" ( [ *( ( ( whitespace "~" whitespace "\"" ( *( string_char ) ) as concat_string_parts "\"" ) / ( whitespace "~" whitespace "'" ( *( single_string_char ) ) as concat_string_parts "'" ) / ( whitespace "~" whitespace "\"\"\"" ( *( ( !( "\"\"\"" ) %c{any} ) ) ) as concat_multi_line_parts "\"\"\"" ) / ( whitespace "~" whitespace "'''" ( *( ( !( "'''" ) %c{any} ) ) ) as concat_multi_line_parts "'''" ) ) ) ] ) as concatenations ) )
+  }
+  value_literal = {
+    ( string_literal ) as value
+  }
+  mixed_pattern = {
+    ( "mixed" whitespace "{" whitespace ( content ) as mixed_content whitespace "}" )
+  }
+  default_namespace_decl = {
+    ( "default" space "namespace" space_opt "=" space_opt ( string_literal ) as uri )
+  }
+  default_prefixed_namespace_decl = {
+    ( "default" space "namespace" space ( identifier ) as prefix space_opt "=" space_opt ( string_literal ) as uri )
+  }
+  prefixed_namespace_decl = {
+    ( "namespace" space ( identifier ) as prefix space_opt "=" space_opt ( string_literal ) as uri )
+  }
+  namespace_decl = {
+    ( ( default_prefixed_namespace_decl ) as default_prefixed_ns / ( default_namespace_decl ) as default_ns / ( prefixed_namespace_decl ) as prefixed_ns )
+  }
+  annotation_inner_content = {
+    *( ( ( "[" annotation_inner_content "]" ) / string_literal / ( !( "[" ) !( "]" ) !( "\"" ) !( "'" ) %c{any} ) ) )
+  }
+  annotation_attr = {
+    ( ( ( ( ( namespace_prefix identifier ) / identifier ) ) as ann_name whitespace "=" whitespace ( string_literal ) as attr_value ) ) as ann_attr
+  }
+  annotation_elem = {
+    ( ( ( ( ( namespace_prefix identifier ) / identifier ) ) as elem_name whitespace "[" whitespace ( annotation_inner_content ) as inner_content whitespace "]" ) ) as ann_elem
+  }
+  annotation_item = {
+    ( annotation_elem / annotation_attr )
+  }
+  annotation_content = {
+    ( ( ( annotation_item *( ( whitespace annotation_item ) ) whitespace ) ) as ann_items / ( *( ( !( "[" ) !( "]" ) !( "\"" ) !( "'" ) %c{any} ) ) ) as raw_content / whitespace )
+  }
+  annotation = {
+    ( "[" whitespace ( ( ( annotation_content whitespace "]" ) ) as ann / ( "]" ) as ann ) )
+  }
+  annotations = {
+    1*( ( whitespace annotation ) )
+  }
+  annotation_skip = {
+    ( "[" *( annotation_skip_inner ) "]" )
+  }
+  annotation_skip_inner = {
+    ( ( "\"\"\"" *( ( !( "\"\"\"" ) %c{any} ) ) "\"\"\"" ) / ( "'''" *( ( !( "'''" ) %c{any} ) ) "'''" ) / ( "\"" *( ( ( "\\" %c{any} ) / ( !( "\"" ) !( ( %x00-1F / %x7F ) ) %c{any} ) ) ) "\"" ) / ( "'" *( ( ( "\\" %c{any} ) / ( !( "'" ) !( ( %x00-1F / %x7F ) ) %c{any} ) ) ) "'" ) / ( "[" *( annotation_skip_inner ) "]" ) / ( !( "[" ) !( "]" ) !( "\"" ) !( "'" ) %c{any} ) )
+  }
+  notation = {
+    annotation
+  }
+  element_def = {
+    ( ( [ ( doc_comments whitespace ) ] ) as docs ( [ annotations ] ) as annotations "element" whitespace ( name_class ) as name whitespace "{" whitespace ( [ content ] ) as content whitespace "}" ( [ ( "*" / "+" / "?" ) ] ) as occurrence )
+  }
+  attribute_def = {
+    ( ( [ ( doc_comments whitespace ) ] ) as docs ( [ annotations ] ) as annotations "attribute" whitespace ( name_class ) as name whitespace "{" whitespace ( attribute_content ) as type whitespace "}" ( [ ( "*" / "+" / "?" ) ] ) as occurrence )
+  }
+  attribute_content = {
+    ( ( ( "(" whitespace ( value_literal / ( identifier ) as ref ) 1*( ( whitespace "|" whitespace ( value_literal / ( identifier ) as ref ) ) ) whitespace ")" ) ) as paren_choice / ( ( ( identifier ) as datatype_prefix ":" ( identifier ) as datatype_type whitespace "-" whitespace "(" whitespace value_literal 1*( ( whitespace "|" whitespace value_literal ) ) whitespace ")" ) ) as datatype_except / ( ( ( identifier ) as datatype_type whitespace "-" whitespace "(" whitespace value_literal 1*( ( whitespace "|" whitespace value_literal ) ) whitespace ")" ) ) as datatype_except / ( attribute_choice_item ( 1*( ( whitespace "|" whitespace attribute_choice_item ) ) ) as attribute_choice ) / value_literal / datatype_ref / ( "text" ) as text_type / ( identifier ) as ref )
+  }
+  attribute_choice_item = {
+    ( ( "text" ) as text_type / value_literal / ( identifier ) as ref )
+  }
+  datatype_ref = {
+    ( ( identifier ) as prefix ":" ( identifier ) as type [ ( whitespace "{" whitespace ( param_list ) as params whitespace "}" ) ] )
+  }
+  param_list = {
+    ( param_item *( ( whitespace param_item ) ) )
+  }
+  param_item = {
+    ( ( identifier ) as param_name whitespace "=" whitespace ( string_literal ) as param_value )
+  }
+  word_boundary = {
+    !( ( %x41-5A / %x61-7A / %x30-39 / "_" / "-" ) )
+  }
+  text_def = {
+    ( ( "text" word_boundary ) ) as text
+  }
+  empty_def = {
+    ( ( "empty" word_boundary ) ) as empty
+  }
+  not_allowed_def = {
+    ( ( "notAllowed" word_boundary ) ) as not_allowed
+  }
+  list_pattern = {
+    ( "list" whitespace "{" whitespace ( list_content ) as list_content whitespace "}" )
+  }
+  parent_ref = {
+    ( "parent" whitespace ( identifier ) as parent_pattern )
+  }
+  external_ref = {
+    ( "external" space ( string_literal ) as external_href )
+  }
+  list_content_item = {
+    ( ( datatype_ref / text_def / ( identifier ) as ref ) ( [ ( "*" / "+" / "?" ) ] ) as occurrence )
+  }
+  list_content = {
+    ( ( list_content_item ) as first [ ( *( ( comma_opt list_content_item ) ) ) as sequence_items ] )
+  }
+  group_def = {
+    ( "(" whitespace ( content ) as group whitespace ")" ( [ ( "*" / "+" / "?" ) ] ) as occurrence )
+  }
+  named_pattern = {
+    ( ( [ ( doc_comments whitespace ) ] ) as docs *( ( annotation_skip whitespace ) ) ( identifier ) as name whitespace ( ( "|=" / "&=" / "=" ) ) as operator whitespace ( pattern_list ) as pattern )
+  }
+  start_def = {
+    ( ( [ ( doc_comments whitespace ) ] ) as docs [ annotations ] "start" whitespace ( ( "|=" / "&=" / "=" ) ) as operator whitespace ( pattern_list ) as start_pattern )
+  }
+  pattern_list = {
+    ( ( content_item ) as first [ ( ( 1*( ( whitespace "&" whitespace content_item ) ) ) as interleave_items / ( 1*( ( whitespace "|" whitespace content_item ) ) ) as choice_items / ( 1*( ( whitespace comma whitespace content_item ) ) ) as sequence_items ) ] )
+  }
+  content_item = {
+    ( [ ( doc_comments whitespace ) ] *( ( annotation_skip whitespace ) ) ( element_def / attribute_def / ( ( ( identifier ) as datatype_name whitespace "-" whitespace "(" whitespace datatype_except_value ( *( ( whitespace "|" whitespace datatype_except_value ) ) ) as more_except whitespace ")" ) ) as datatype_subtraction / ( text_def ( [ ( "*" / "+" / "?" ) ] ) as occurrence ) / ( empty_def ( [ ( "*" / "+" / "?" ) ] ) as occurrence ) / ( not_allowed_def ( [ ( "*" / "+" / "?" ) ] ) as occurrence ) / list_pattern / parent_ref / external_ref / group_def / mixed_pattern / ( grammar_block ) as grammar_block / ( value_literal ( [ ( "*" / "+" / "?" ) ] ) as occurrence ) / ( datatype_ref ( [ ( "*" / "+" / "?" ) ] ) as occurrence ) / ( ( identifier ) as ref ( [ ( "*" / "+" / "?" ) ] ) as occurrence ) ) )
+  }
+  datatype_except_value = {
+    ( ( ( group_def whitespace ">>" whitespace ( ( foreign_element / annotation ) ) as annotation ) ) as annotated_except_value / ( ( ( value_literal / ( identifier ) as except_datatype_name ) whitespace ">>" whitespace ( ( foreign_element / annotation ) ) as annotation ) ) as annotated_except_value / group_def / value_literal / ( identifier ) as except_datatype_name )
+  }
+  content = {
+    ( ( content_item ) as first [ ( ( 1*( ( whitespace ">>" whitespace ( ( foreign_element / annotation ) ) as annotation_attached ) ) ) as annotation_chain / ( 1*( ( whitespace "&" whitespace content_item ) ) ) as interleave_items / ( 1*( ( whitespace "|" whitespace content_item ) ) ) as choice_items / ( 1*( ( comma_opt content_item ) ) ) as sequence_items ) ] )
+  }
+  balanced_braces = {
+    *( ( ( "{" balanced_braces "}" ) / ( !( "{" ) !( "}" ) %c{any} ) ) )
+  }
+  include_directive = {
+    ( "include" space ( string_literal ) as href whitespace ( [ ( "{" whitespace ( balanced_braces ) as raw_override whitespace "}" ) ] ) as override )
+  }
+  include_directive_legacy = {
+    ( "include" space ( string_literal ) as href whitespace ( [ start_def ] ) as start whitespace ( *( ( named_pattern / ( element_def ) as top_element ) ) ) as definitions )
+  }
+  foreign_element = {
+    ( ( ( ( namespace_prefix identifier ) / identifier ) ) as foreign_name whitespace ( annotation ) as foreign_annotation )
+  }
+  div_block = {
+    ( "div" whitespace "{" whitespace ( [ start_def ] ) as start whitespace ( *( ( include_directive whitespace ) ) ) as includes ( *( ( ( named_pattern / foreign_element / ( div_block ) as nested_div / ( element_def ) as top_element ) whitespace ) ) ) as patterns whitespace "}" )
+  }
+  standalone_pattern = {
+    ( text_def / empty_def / not_allowed_def / list_pattern / parent_ref / external_ref / group_def / mixed_pattern / datatype_ref / value_literal / ( ( identifier ) as ref ( [ ( "*" / "+" / "?" ) ] ) as occurrence ) / ( ( "*" ( [ ( "-" space name_class ) ] ) as any_name_except ) ) as bare_any_name )
+  }
+  grammar_choice = {
+    ( ( ( element_def / standalone_pattern ) ) as first ( 1*( ( whitespace "|" whitespace ( element_def / standalone_pattern ) ) ) ) as choice_items )
+  }
+  grammar_rule = {
+    ( ( [ start_def ] ) as start whitespace ( *( ( include_directive whitespace ) ) ) as includes ( *( ( ( named_pattern / foreign_element / ( div_block ) as div / ( grammar_choice ) as top_choice / ( element_def ) as top_element / ( standalone_pattern ) as standalone ) whitespace ) ) ) as patterns )
+  }
+  grammar_block = {
+    ( "grammar" whitespace "{" whitespace ( balanced_braces ) as raw_grammar whitespace "}" )
+  }
+  included_file = {
+    ( whitespace [ preamble ] whitespace ( ( ( grammar_block ) as inner_grammar ( *( ( whitespace ( named_pattern / ( element_def ) as top_element ) ) ) ) as trailing_definitions ) / grammar_rule / ( "" as file_empty ) ) whitespace )
+  }
+  preamble_item = {
+    ( ( namespace_decl / datatype_decl / notation ) whitespace )
+  }
+  preamble = {
+    ( *( preamble_item ) ) as preamble_items
+  }
+  grammar_wrapper = {
+    ( whitespace [ preamble ] whitespace ( ( ( grammar_block ) as inner_grammar ( *( ( whitespace ( named_pattern / ( element_def ) as top_element ) ) ) ) as trailing_definitions ) / ( ( 1*( ( include_directive whitespace ) ) ) as top_includes whitespace ( *( %c{any} ) ) as raw_trailing ) / grammar_rule ) whitespace )
+  }
+  patterns_scope = {
+    *( ( named_pattern / ( ( div_block ) as div ) / ( ( element_def ) as top_element ) ) whitespace )
+  }
+}
+
+entry grammar_wrapper: grammar_wrapper
+entry grammar_rule: grammar_rule
+entry patterns_scope: patterns_scope

@@ -165,8 +165,8 @@ RSpec.describe 'Official RELAX NG Compact Test Suite' do
           expect(expected_grammar).to be_a(Rng::Grammar)
 
           @results[:passed] += 1
-        rescue Parslet::ParseFailed, StandardError => e
-          if e.is_a?(Parslet::ParseFailed) || e.message.include?('parse')
+        rescue Parsanol::ParseFailed, StandardError => e
+          if e.is_a?(Parsanol::ParseFailed) || e.message.include?('parse')
             @results[:parse_errors] += 1
           else
             @results[:failed] += 1
@@ -177,7 +177,7 @@ RSpec.describe 'Official RELAX NG Compact Test Suite' do
           end
 
           # Don't fail the test for parse errors, only conversion errors
-          raise e unless e.is_a?(Parslet::ParseFailed) || e.message.include?('parse')
+          raise e unless e.is_a?(Parsanol::ParseFailed) || e.message.include?('parse')
         end
       end
     end

@@ -191,7 +191,7 @@ module Rng
     #
     # Uses recursive copying instead of Marshal to handle objects
     # containing Moxml element nodes (stored in element_order
-    # by lutaml-model), which cannot be serialized by Marshal.
+    # by lutaml), which cannot be serialized by Marshal.
     #
     # @param obj [Object] Object to deep copy
     # @return [Object] Deep copy of object

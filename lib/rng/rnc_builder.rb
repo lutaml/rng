@@ -176,7 +176,7 @@ module Rng
                                     else
                                       name_data
                                     end
-                       # Handle Parslet::Slice (has position info like "doc"@16)
+                       # Handle Parsanol::Slice (has position info like "doc"@16)
                        extract_string(identifier)
                      elsif element.anyName || element.nsName ||
                            (element.name.is_a?(Name) && element.name.value)
@@ -411,7 +411,7 @@ module Rng
                                  else
                                    name_data
                                  end
-                    # Handle Parslet::Slice (has position info like "doc"@16)
+                    # Handle Parsanol::Slice (has position info like "doc"@16)
                     extract_string(identifier)
                   elsif attr.anyName || attr.nsName ||
                         (attr.name.is_a?(Name) && attr.name.value)
@@ -743,13 +743,13 @@ module Rng
       end
     end
 
-    # Extract clean string from Parslet::Slice or other objects
+    # Extract clean string from Parsanol::Slice or other objects
     #
     # @param obj [Object] The object to extract string from
     # @return [String] Clean string without position markers
     def extract_string(obj)
       if obj.respond_to?(:str)
-        # Parslet::Slice - use .str to get clean string
+        # Parsanol::Slice - use .str to get clean string
         obj.str
       elsif obj.is_a?(String)
         # Already a string - remove position marker if present
