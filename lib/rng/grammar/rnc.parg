@@ -1,6 +1,5 @@
-# RNC (RELAX NG Compact Syntax) grammar — PARG (edition 1: parslet-shaped
-# capture trees — the shape Rng::RncToRngConverter and ParseTreeProcessor
-# consume).
+# RNC (RELAX NG Compact Syntax) grammar — PARG (edition 1: classic capture
+# trees — the shape Rng::RncToRngConverter and ParseTreeProcessor consume).
 #
 # The compiled form grammar/rnc.artifact.json is committed; regenerate it
 # with `rake parg` after editing this file (a spec pins the pair in sync).
