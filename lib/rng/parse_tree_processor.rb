@@ -20,7 +20,7 @@ module Rng
 
     # Initialize with parse tree
     #
-    # @param tree [Hash] Raw parse tree from Parslet parser
+    # @param tree [Hash] Raw parse tree from Parsanol parser
     def initialize(tree)
       @tree = tree
       @namespace = nil
@@ -64,7 +64,7 @@ module Rng
       items = [items] unless items.is_a?(Array)
 
       items.each do |item|
-        # Skip non-Hash items (e.g., Parslet::Slice from annotation content)
+        # Skip non-Hash items (e.g., Parsanol::Slice from annotation content)
         next unless item.is_a?(Hash)
 
         if item[:default_ns] || item[:default_prefixed_ns] || item[:prefixed_ns]
@@ -130,10 +130,10 @@ module Rng
 
       id[:identifier_parts].map do |part|
         if part[:char]
-          extract_parslet_string(part[:char])
+          extract_slice_string(part[:char])
         elsif part[:hex_escape]
           # Handle hex escape: \x{HEX}
-          hex_str = extract_parslet_string(part[:hex_escape][:hex])
+          hex_str = extract_slice_string(part[:hex_escape][:hex])
           [hex_str.to_i(16)].pack('U')
         else
           ''
@@ -174,7 +174,7 @@ module Rng
 
       doc_lines.map do |line|
         if line[:doc_line]
-          extract_parslet_string(line[:doc_line])
+          extract_slice_string(line[:doc_line])
         else
           ''
         end
@@ -338,11 +338,11 @@ module Rng
           part.str
         elsif part[:hex_escape]
           # Handle \x{HEX}
-          hex_str = extract_parslet_string(part[:hex_escape][:hex])
+          hex_str = extract_slice_string(part[:hex_escape][:hex])
           [hex_str.to_i(16)].pack('U')
         elsif part[:char_escape]
           # Handle \", \\, \n, \r, \t, and RELAX NG class escapes \i, \c, \d, \w
-          char = extract_parslet_string(part[:char_escape][:char])
+          char = extract_slice_string(part[:char_escape][:char])
           case char
           when '"' then '"'
           when '\\' then '\\'
@@ -357,18 +357,18 @@ module Rng
           end
         elsif part[:char]
           # Regular character (plain char in string literal)
-          extract_parslet_string(part[:char])
+          extract_slice_string(part[:char])
         else
           part.to_s
         end
       end.join
     end
 
-    # Extract string from Parslet::Slice or String
+    # Extract string from Parsanol::Slice or String
     #
-    # @param obj [Parslet::Slice, String] Object to extract
+    # @param obj [Parsanol::Slice, String] Object to extract
     # @return [String] Extracted string
-    def extract_parslet_string(obj)
+    def extract_slice_string(obj)
       obj.respond_to?(:str) ? obj.str : obj.to_s
     end
 
@@ -517,9 +517,9 @@ module Rng
       end
     end
 
-    # Extract text from raw_override (array of Parslet::Slice objects)
+    # Extract text from raw_override (array of Parsanol::Slice objects)
     #
-    # @param raw [Array, Parslet::Slice, String] Raw content
+    # @param raw [Array, Parsanol::Slice, String] Raw content
     # @return [String] Extracted text
     def extract_raw_text(raw)
       case raw
@@ -576,7 +576,7 @@ module Rng
         start: result[:start],
         patterns: result[:patterns] || []
       }
-    rescue Parslet::ParseFailed => e
+    rescue Parsanol::ParseFailed => e
       # Graceful fallback for parse errors
       # Warnings suppressed by default as fallback behavior is correct and intentional
       # Set RNG_VERBOSE=1 to enable warnings for debugging
@@ -597,7 +597,7 @@ module Rng
       parser.grammar.parse(text.strip)
 
       # Return grammar structure
-    rescue Parslet::ParseFailed => e
+    rescue Parsanol::ParseFailed => e
       # Graceful fallback for parse errors
       # Warnings suppressed by default as fallback behavior is correct and intentional
       # Set RNG_VERBOSE=1 to enable warnings for debugging
@@ -632,20 +632,14 @@ module Rng
     # @param text [String] Patterns content
     # @return [Array] Parsed patterns
     def parse_patterns_with_scope(text)
-      parser = Rng::RncParser.new
-
-      # Create a custom rule for patterns only
-      # We need to parse: (named_pattern | div_block | element_def)*
-      patterns_rule = (
-        (parser.named_pattern | parser.div_block.as(:div) | parser.element_def.as(:top_element)) >>
-        parser.whitespace
-      ).repeat
-
-      result = patterns_rule.parse(text.strip)
+      # The patterns-scope entry of the grammar: (named_pattern | div | element)*
+      result = Rng::RncParser.artifact.parse(
+        Rng::RncParser::PATTERNS_ENTRY, text.strip
+      )
 
       # Result should be an array of patterns
       result.is_a?(Array) ? result : [result]
-    rescue Parslet::ParseFailed => e
+    rescue Parsanol::ParseFailed => e
       # Graceful fallback for parse errors
       # Warnings suppressed by default as fallback behavior is correct and intentional
       # Set RNG_VERBOSE=1 to enable warnings for debugging

@@ -6,7 +6,7 @@ require 'set'
 module Rng
   # RncToRngConverter converts RNC parse trees to RNG XML format.
   #
-  # This class takes the parse tree output from the Parslet RNC parser and
+  # This class takes the parse tree output from the Parsanol RNC parser and
   # converts it to RNG XML using Moxml's Nokogiri-compatible XML builder.
   # The resulting XML
   # can then be deserialized into Grammar objects using Lutaml::Model.
@@ -255,13 +255,13 @@ module Rng
       xml.send(:'a:documentation', doc_text)
     end
 
-    # Extract clean string from Parslet::Slice or other objects
+    # Extract clean string from Parsanol::Slice or other objects
     #
     # @param obj [Object] The object to extract string from
     # @return [String] Clean string without position markers
     def extract_string(obj)
       if obj.respond_to?(:str)
-        # Parslet::Slice - use .str to get clean string
+        # Parsanol::Slice - use .str to get clean string
         obj.str
       elsif obj.is_a?(String)
         obj
@@ -452,14 +452,14 @@ module Rng
     def collect_namespace_prefixes(preamble_items)
       return unless preamble_items
 
-      # Handle single Parslet::Slice (when there's only one preamble item)
-      items = preamble_items.is_a?(Parslet::Slice) ? [preamble_items] : preamble_items
+      # Handle single Parsanol::Slice (when there's only one preamble item)
+      items = preamble_items.is_a?(Parsanol::Slice) ? [preamble_items] : preamble_items
 
       # Track seen annotation attributes for duplicate detection (across all notations)
       seen_ann_attrs = {}
 
       items.each do |item|
-        # Skip non-Hash items (e.g., Parslet::Slice from annotation content)
+        # Skip non-Hash items (e.g., Parsanol::Slice from annotation content)
         next unless item.is_a?(Hash)
 
         if item[:prefixed_ns]

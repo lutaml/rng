@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-RNG is a Ruby gem for parsing, manipulating, and converting RELAX NG schemas (both RNG XML and RNC compact syntax). It uses Lutaml::Model for the object model, Parslet for RNC parsing, and Nokogiri for XML processing.
+RNG is a Ruby gem for parsing, manipulating, and converting RELAX NG schemas (both RNG XML and RNC compact syntax). It uses Lutaml::Model for the object model, Parsanol for RNC parsing, and Nokogiri for XML processing.
 
 ## Commands
 
@@ -63,7 +63,7 @@ All RNG model classes inherit from `Lutaml::Model::Serializable` and define XML 
 ### RNC Compact Parsing
 `Rng.parse_rnc()` → `RncParser.parse()` → `ParseTreeProcessor.normalize()` → `RncToRngConverter.convert()` → `Grammar.from_xml()`
 
-The RNC parser is a Parslet-based PEG parser in `lib/rng/rnc_parser.rb`. Key supporting classes:
+The RNC grammar is PARG: `lib/rng/grammar/rnc.parg` is the source and `lib/rng/grammar/rnc.artifact.json` its compiled form (regenerate with `rake parg`); `lib/rng/rnc_parser.rb` loads the artifact and is the Ruby front door. Key supporting classes:
 - `ParseTreeProcessor` (`lib/rng/parse_tree_processor.rb`) - Normalizes parse trees into consistent grammar structures
 - `RncToRngConverter` (`lib/rng/rnc_to_rng_converter.rb`) - Converts parse trees to RNG XML using Nokogiri builder
 - `IncludeProcessor` (`lib/rng/include_processor.rb`) - Handles file I/O and include directive resolution
@@ -75,9 +75,9 @@ The RNC parser is a Parslet-based PEG parser in `lib/rng/rnc_parser.rb`. Key sup
 
 ## Key Dependencies
 
-- **lutaml-model** - Object model and XML serialization
+- **lutaml** - Object model and XML serialization
 - **nokogiri** - XML parsing and building
-- **parslet** - RNC compact syntax parser
+- **parsanol** - PARG grammar compiler and parser runtime
 - **canon** - XML comparison matchers for tests (`be_xml_equivalent_with`)
 
 ## Object Model Structure

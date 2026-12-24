@@ -54,7 +54,7 @@ The library uses a layered architecture with clear separation of concerns:
 │   Parsing Layer        │  │   Generation Layer         │
 │                        │  │                            │
 │  RncParser             │  │  RncBuilder                │
-│  (Parslet grammar)     │  │  (RNG → RNC text)          │
+│  (PARG grammar)     │  │  (RNG → RNC text)          │
 │                        │  │                            │
 │  ParseTreeProcessor    │  │  RncToRngConverter         │
 │  (Tree normalization)  │  │  (Parse tree → RNG XML)    │
@@ -76,7 +76,7 @@ The library uses a layered architecture with clear separation of concerns:
 ==== Component Responsibilities
 
 RncParser (lib/rng/rnc_parser.rb)::
-Parslet-based parser that defines RNC grammar rules. Handles lexical analysis and
+Parses RNC with the PARG grammar in `lib/rng/grammar/rnc.parg` (compiled artifact, regenerate with `rake parg`). Handles lexical analysis and
 creates parse trees. Includes word boundary checks to prevent keyword prefix matching
 (e.g., "text" vs "textarea"). Delegates to other components for processing.
 
@@ -1664,7 +1664,7 @@ bundle exec rspec spec/rng/compacttest_spec.rb --format documentation
 The RNC parser has achieved complete success with production schemas using a two-phase parsing approach with proper scoping:
 +
 * **Success rate**: ✅ **100% - All 21/21 Metanorma schemas passing**
-* **Architecture**: Two-phase approach eliminates Parslet backtracking issues
+* **Architecture**: Two-phase approach eliminates Parsanol backtracking issues
 ** Phase 1: Capture large blocks (overrides, grammar content, trailing patterns) as raw text using `balanced_braces`
 ** Phase 2: Post-process raw text with proper grammar rules for correct structure
 * **Performance**: Near-instant parsing (< 1 second per schema)

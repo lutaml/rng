@@ -543,7 +543,7 @@ RSpec.describe Rng::RncParser do
         RNC
         expect do
           described_class.parse(input)
-        end.to raise_error(Parslet::ParseFailed)
+        end.to raise_error(Parsanol::ParseFailed)
       end
 
       it 'round-trips unknown escape sequences preserving backslash' do
@@ -582,35 +582,35 @@ RSpec.describe Rng::RncParser do
         input = 'element doc { text'
         expect do
           described_class.parse(input)
-        end.to raise_error(Parslet::ParseFailed)
+        end.to raise_error(Parsanol::ParseFailed)
       end
 
       it 'raises error for invalid element syntax' do
         input = 'element { text }'
         expect do
           described_class.parse(input)
-        end.to raise_error(Parslet::ParseFailed)
+        end.to raise_error(Parsanol::ParseFailed)
       end
 
       it 'raises error for invalid occurrence marker' do
         input = 'element doc { text ++ }'
         expect do
           described_class.parse(input)
-        end.to raise_error(Parslet::ParseFailed)
+        end.to raise_error(Parsanol::ParseFailed)
       end
 
       it 'raises error for unclosed parentheses' do
         input = 'element doc { (text }'
         expect do
           described_class.parse(input)
-        end.to raise_error(Parslet::ParseFailed)
+        end.to raise_error(Parsanol::ParseFailed)
       end
 
       it 'raises error for invalid choice syntax' do
         input = 'element doc { text | | text }'
         expect do
           described_class.parse(input)
-        end.to raise_error(Parslet::ParseFailed)
+        end.to raise_error(Parsanol::ParseFailed)
       end
     end
 

@@ -240,7 +240,7 @@ module Rng
         patterns = parsed[:patterns] || []
         grammar_tree[:definitions] ||= []
         grammar_tree[:definitions].concat(patterns)
-      rescue Parslet::ParseFailed => e
+      rescue Parsanol::ParseFailed => e
         warn "Warning: Failed to parse trailing content: #{e.message}" if ENV['RNG_VERBOSE']
       ensure
         tree.delete(:raw_trailing)
@@ -351,9 +351,9 @@ module Rng
       end
     end
 
-    # Helper method to extract clean string without Parslet position markers
+    # Helper method to extract clean string without Parsanol position markers
     #
-    # @param obj [Object] Parslet::Slice or String
+    # @param obj [Object] Parsanol::Slice or String
     # @return [String] Clean string
     def extract_string(obj)
       RncParser.extract_string(obj)
@@ -393,7 +393,7 @@ module Rng
         result[:start] = tree[:start] if tree[:start]
         result[:definitions] = tree[:definitions] if tree[:definitions] && !tree[:definitions].empty?
         result.empty? ? nil : result
-      rescue Parslet::ParseFailed
+      rescue Parsanol::ParseFailed
         nil
       end
     end

@@ -31,7 +31,7 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency 'lutaml', '~> 0.12.0'
   spec.add_dependency 'moxml', '~> 0.6.55'
-  spec.add_dependency 'parslet'
+  spec.add_dependency 'parsanol', '~> 1.7'
 
   spec.add_dependency 'thor'
   spec.metadata['rubygems_mfa_required'] = 'true'

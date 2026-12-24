@@ -26,7 +26,7 @@ Rng.parse_rnc() → RncParser.parse() → ParseTreeProcessor.normalize()
     → RncToRngConverter.convert() → Grammar.from_xml()
 ----
 
-The RNC parser is a Parslet-based PEG parser in `lib/rng/rnc_parser.rb`.
+The RNC grammar is PARG: `lib/rng/grammar/rnc.parg` is the source and `lib/rng/grammar/rnc.artifact.json` its compiled form (regenerate with `rake parg`); `lib/rng/rnc_parser.rb` loads the artifact and is the Ruby front door.
 
 == RNG to RNC Generation
 
@@ -52,7 +52,7 @@ The object model mirrors RELAX NG concepts:
 
 == Dependencies
 
-- **lutaml-model** - Object model and XML serialization
+- **lutaml** - Object model and XML serialization
 - **nokogiri** - XML parsing and building
-- **parslet** - RNC compact syntax parser
+- **parsanol** - PARG grammar compiler and parser runtime
 - **canon** - XML comparison matchers for tests

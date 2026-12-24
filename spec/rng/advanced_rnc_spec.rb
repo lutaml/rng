@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 require 'rng'
-require 'parslet'
+require 'parsanol'
 
 RSpec.describe 'Advanced RNC features' do
   describe 'Name wildcards' do
@@ -161,14 +161,14 @@ RSpec.describe 'Advanced RNC features' do
     it 'rejects a control character inside an annotation string, like a value string' do
       rnc = "start = element n { [ a:x = \"#{1.chr}\" ] " \
             'attribute foo { text } }'
-      expect { Rng.parse_rnc(rnc) }.to raise_error(Parslet::ParseFailed)
+      expect { Rng.parse_rnc(rnc) }.to raise_error(Parsanol::ParseFailed)
     end
   end
 
   describe 'Sequence separators' do
     it 'rejects comma-less sequence items so they cannot swallow the next definition' do
       rnc = 'start = element n { attribute foo { text } attribute bar { text } }'
-      expect { Rng.parse_rnc(rnc) }.to raise_error(Parslet::ParseFailed)
+      expect { Rng.parse_rnc(rnc) }.to raise_error(Parsanol::ParseFailed)
     end
 
     it 'parses comma-separated sequence items in element content' do
